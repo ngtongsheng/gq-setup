@@ -7,7 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { redact } from "./help-bundle-redact.mjs";
 
-const REPO = "ngtongsheng/gq-projects-crm";
+const REPO = "ngtongsheng/gqp-office";
 // All probes share one deadline so the whole snapshot stays under ~9 s even when GitHub is slow.
 const TOTAL_BUDGET_MS = 8_000;
 const MAX_LINE_CHARS = 300;

@@ -18,14 +18,14 @@ business rules and data loss are Vicky's to decide, not this skill's. In any oth
 Everything technical goes here, never to her:
 - **Asked:** what she wanted, in her words.
 - **Blocked on:** the failing step and why you stopped (two fixes used, needs his access, unsure it is safe).
-- **Evidence:** the failing command and the relevant log lines (`gh run view <run-id> -R ngtongsheng/gq-projects-crm --log-failed`, trimmed to the
+- **Evidence:** the failing command and the relevant log lines (`gh run view <run-id> -R ngtongsheng/gqp-office --log-failed`, trimmed to the
   error). Redact secrets as `<REDACTED>`.
 - **Where:** the folder, and when there is one: branch, pull request link, merge sha if merged, and whether the live
   app changed.
 - **Next:** what you would do with his go-ahead.
 
 ## 2. File it
-Every `gh` command here names the CRM repository with `-R ngtongsheng/gq-projects-crm`, so it works from any folder
+Every `gh` command here names the CRM repository with `-R ngtongsheng/gqp-office`, so it works from any folder
 and the issue always lands where Tong Sheng looks.
 1. Write the report with the Write tool to `$HOME/GQ/.help-report.md` (written as an absolute path; it sits outside
    every repository so it can never be committed, and is overwritten each time), so log lines with quotes survive
@@ -35,11 +35,11 @@ and the issue always lands where Tong Sheng looks.
    redacted. It takes up to 10 seconds. Done when it prints "help bundle appended". If it fails, file the report
    without it. Leave the appended blocks exactly as written.
 3. Pick the label: `from:crm` when `pwd` is inside `~/GQ/gq-projects-crm`, otherwise `from:other`. Make sure it exists:
-   `gh label create "<label>" -R ngtongsheng/gq-projects-crm --force`.
-4. Look for an open report on the same problem: `gh issue list -R ngtongsheng/gq-projects-crm --assignee ngtongsheng
+   `gh label create "<label>" -R ngtongsheng/gqp-office --force`.
+4. Look for an open report on the same problem: `gh issue list -R ngtongsheng/gqp-office --assignee ngtongsheng
    --state open --search "<branch or short problem>"`.
-   Found: `gh issue comment <n> -R ngtongsheng/gq-projects-crm --body-file "$HOME/GQ/.help-report.md"`.
-5. Otherwise: `gh issue create -R ngtongsheng/gq-projects-crm --assignee ngtongsheng --label "<label>" --title "Help:
+   Found: `gh issue comment <n> -R ngtongsheng/gqp-office --body-file "$HOME/GQ/.help-report.md"`.
+5. Otherwise: `gh issue create -R ngtongsheng/gqp-office --assignee ngtongsheng --label "<label>" --title "Help:
    <short problem>" --body-file "$HOME/GQ/.help-report.md"`. Start the title with "Urgent:" instead of "Help:" when
    the live app is affected.
 6. Done when the command prints the issue link. If `gh` itself fails (offline, signed out), skip the report and tell

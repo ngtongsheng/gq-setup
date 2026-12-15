@@ -186,9 +186,9 @@ Git for Windows also brings Git Bash, which Claude needs for its Bash tool and t
 - Remember `<login>` and the person's first name (`<first name>`, the first word of the name read above); steps 7 and 13 use them.
 
 ## 7. Access to the CRM
-- Check: `<mise> exec -- gh api repos/ngtongsheng/gq-projects-crm --jq .permissions.push` prints `true` → skip.
+- Check: `<mise> exec -- gh api repos/ngtongsheng/gqp-office --jq .permissions.push` prints `true` → skip.
 - Look for an invitation:
-  `<mise> exec -- gh api user/repository_invitations --jq '.[] | select(.repository.full_name == "ngtongsheng/gq-projects-crm") | .id'`
+  `<mise> exec -- gh api user/repository_invitations --jq '.[] | select(.repository.full_name == "ngtongsheng/gqp-office") | .id'`
 - Found an id → explain "Tong Sheng invited you to the CRM; I'll accept it", then
   `<mise> exec -- gh api -X PATCH user/repository_invitations/<id>`. Verify with the check above.
 - No id → tell her: "Send your GitHub username, **<login>**, to Tong Sheng, and tell me when he replies." Ask
@@ -198,7 +198,7 @@ Git for Windows also brings Git Bash, which Claude needs for its Bash tool and t
 ## 8. Download the CRM
 - Check: does `~/GQ/gq-projects-crm/.git` exist?
 - Absent → explain "Now I'll download the CRM into your GQ folder", then
-  `git clone https://github.com/ngtongsheng/gq-projects-crm.git ~/GQ/gq-projects-crm`.
+  `git clone https://github.com/ngtongsheng/gqp-office.git ~/GQ/gq-projects-crm`.
 - Present → bring it up to date only when that is safe. Run
   `git -C ~/GQ/gq-projects-crm branch --show-current` and `git -C ~/GQ/gq-projects-crm status --porcelain`.
   On `main` with empty status → explain "getting the latest CRM", then `git -C ~/GQ/gq-projects-crm pull --ff-only`.
