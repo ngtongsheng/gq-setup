@@ -19,10 +19,18 @@ function run(command, args) {
     execFile(
       command,
       args,
-      { encoding: "utf8", timeout: Math.max(500, deadline - Date.now()), maxBuffer: 20 * 1024 * 1024, windowsHide: true, shell: isWindows },
+      {
+        encoding: "utf8",
+        timeout: Math.max(500, deadline - Date.now()),
+        maxBuffer: 20 * 1024 * 1024,
+        windowsHide: true,
+        shell: isWindows,
+      },
       (error, stdout, stderr) => {
         if (error) {
-          const reason = error.killed ? "timed out" : (stderr || error.message).trim().split("\n")[0];
+          const reason = error.killed
+            ? "timed out"
+            : (stderr || error.message).trim().split("\n")[0];
           resolve({ ok: false, text: reason });
         } else {
           resolve({ ok: true, text: stdout.trim() });
@@ -53,13 +61,25 @@ function summarizeChecks(rollup) {
 
 async function openPullRequests() {
   const result = await run("gh", [
-    "pr", "list", "-R", REPO, "--state", "open", "--json", "number,title,headRefName,statusCheckRollup",
+    "pr",
+    "list",
+    "-R",
+    REPO,
+    "--state",
+    "open",
+    "--json",
+    "number,title,headRefName,statusCheckRollup",
   ]);
   if (!result.ok) return orFail(result);
   try {
     const prs = JSON.parse(result.text);
     if (prs.length === 0) return "none";
-    return prs.map((pr) => `#${pr.number} ${pr.headRefName} "${pr.title}": ${summarizeChecks(pr.statusCheckRollup)}`).join("\n");
+    return prs
+      .map(
+        (pr) =>
+          `#${pr.number} ${pr.headRefName} "${pr.title}": ${summarizeChecks(pr.statusCheckRollup)}`,
+      )
+      .join("\n");
   } catch {
     return "(could not read the pull request list)";
   }
@@ -67,14 +87,33 @@ async function openPullRequests() {
 
 async function lastFailedRun() {
   const listed = await run("gh", [
-    "run", "list", "-R", REPO, "--status", "failure", "--limit", "1", "--json", "databaseId,displayTitle,headBranch",
+    "run",
+    "list",
+    "-R",
+    REPO,
+    "--status",
+    "failure",
+    "--limit",
+    "1",
+    "--json",
+    "databaseId,displayTitle,headBranch",
   ]);
   if (!listed.ok) return orFail(listed);
   try {
     const [latest] = JSON.parse(listed.text);
     if (!latest) return "none";
-    const log = await run("gh", ["run", "view", String(latest.databaseId), "-R", REPO, "--log-failed"]);
-    return [`run ${latest.databaseId} on ${latest.headBranch}: ${latest.displayTitle}`, ...lines(orFail(log), 40, "end")].join("\n");
+    const log = await run("gh", [
+      "run",
+      "view",
+      String(latest.databaseId),
+      "-R",
+      REPO,
+      "--log-failed",
+    ]);
+    return [
+      `run ${latest.databaseId} on ${latest.headBranch}: ${latest.displayTitle}`,
+      ...lines(orFail(log), 40, "end"),
+    ].join("\n");
   } catch {
     return "(could not read the run list)";
   }
@@ -84,11 +123,20 @@ async function portListener(port) {
   if (isWindows) {
     const result = await run("netstat", ["-ano", "-p", "tcp"]);
     if (!result.ok) return orFail(result);
-    const row = result.text.split("\n").find((line) => line.includes(`:${port} `) && line.includes("LISTENING"));
+    const row = result.text
+      .split("\n")
+      .find((line) => line.includes(`:${port} `) && line.includes("LISTENING"));
     return row ? `pid ${row.trim().split(/\s+/).pop()}` : "nothing listening";
   }
-  const result = await run("lsof", ["-nP", `-iTCP:${port}`, "-sTCP:LISTEN", "-t"]);
-  return result.ok && result.text ? `pid ${lines(result.text, 1)[0]}` : "nothing listening";
+  const result = await run("lsof", [
+    "-nP",
+    `-iTCP:${port}`,
+    "-sTCP:LISTEN",
+    "-t",
+  ]);
+  return result.ok && result.text
+    ? `pid ${lines(result.text, 1)[0]}`
+    : "nothing listening";
 }
 
 async function gitState() {
@@ -138,6 +186,12 @@ export async function collectDiagnosis() {
     `open pull requests:\n${prs}`,
     `last failed run:\n${failedRun}`,
   ].join("\n");
-  const clipped = report.split("\n").map((line) => (line.length > MAX_LINE_CHARS ? `${line.slice(0, MAX_LINE_CHARS)} ...[cut]` : line));
+  const clipped = report
+    .split("\n")
+    .map((line) =>
+      line.length > MAX_LINE_CHARS
+        ? `${line.slice(0, MAX_LINE_CHARS)} ...[cut]`
+        : line,
+    );
   return redact(clipped.join("\n"));
 }

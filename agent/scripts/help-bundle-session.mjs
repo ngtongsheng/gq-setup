@@ -29,15 +29,24 @@ function textOf(content) {
 
 function summarizeToolInput(input) {
   if (typeof input !== "object" || input === null) return "";
-  const main = input.command ?? input.file_path ?? input.path ?? input.pattern ?? input.url ?? input.description;
+  const main =
+    input.command ??
+    input.file_path ??
+    input.path ??
+    input.pattern ??
+    input.url ??
+    input.description;
   const summary = typeof main === "string" ? main : JSON.stringify(input);
   return summary.replace(/\s*\n\s*/g, " ; ");
 }
 
 function resultLines(content) {
   const lines = textOf(content).split("\n");
-  const kept = lines.slice(0, MAX_RESULT_LINES).map((line) => clip(line, MAX_LINE_CHARS));
-  if (lines.length > MAX_RESULT_LINES) kept.push(`... ${lines.length - MAX_RESULT_LINES} more lines`);
+  const kept = lines
+    .slice(0, MAX_RESULT_LINES)
+    .map((line) => clip(line, MAX_LINE_CHARS));
+  if (lines.length > MAX_RESULT_LINES)
+    kept.push(`... ${lines.length - MAX_RESULT_LINES} more lines`);
   return kept.map((line) => `    ${line}`).join("\n");
 }
 
@@ -58,11 +67,18 @@ function readEntries(jsonlText) {
     if ((role !== "user" && role !== "assistant") || record.isMeta) continue;
     const content = record.message?.content;
     const said = textOf(content).trim();
-    if (said) entries.push({ turn: true, text: `${role === "user" ? "User" : "Claude"}: ${clip(redact(said), MAX_TURN_CHARS)}` });
+    if (said)
+      entries.push({
+        turn: true,
+        text: `${role === "user" ? "User" : "Claude"}: ${clip(redact(said), MAX_TURN_CHARS)}`,
+      });
     if (!Array.isArray(content)) continue;
     for (const block of content) {
       if (block?.type === "tool_use") {
-        entries.push({ turn: false, text: `  ${block.name}: ${clip(redact(summarizeToolInput(block.input)), MAX_LINE_CHARS)}` });
+        entries.push({
+          turn: false,
+          text: `  ${block.name}: ${clip(redact(summarizeToolInput(block.input)), MAX_LINE_CHARS)}`,
+        });
       } else if (block?.type === "tool_result") {
         const output = resultLines(block.content);
         if (output.trim()) entries.push({ turn: false, text: redact(output) });
@@ -74,16 +90,30 @@ function readEntries(jsonlText) {
 
 export function condenseTranscript(jsonlText, maxChars = MAX_CHARS) {
   const entries = readEntries(jsonlText);
-  const turnIndexes = entries.flatMap((entry, index) => (entry.turn ? [index] : []));
-  const start = turnIndexes.length > MAX_TURNS ? turnIndexes[turnIndexes.length - MAX_TURNS] : 0;
-  let log = entries.slice(start).map((entry) => entry.text).join("\n");
+  const turnIndexes = entries.flatMap((entry, index) =>
+    entry.turn ? [index] : [],
+  );
+  const start =
+    turnIndexes.length > MAX_TURNS
+      ? turnIndexes[turnIndexes.length - MAX_TURNS]
+      : 0;
+  let log = entries
+    .slice(start)
+    .map((entry) => entry.text)
+    .join("\n");
   const room = maxChars - CUT_MARK.length - 1;
-  if (log.length > maxChars) log = room > 0 ? `${CUT_MARK}\n${log.slice(log.length - room)}` : CUT_MARK.slice(0, Math.max(0, maxChars));
+  if (log.length > maxChars)
+    log =
+      room > 0
+        ? `${CUT_MARK}\n${log.slice(log.length - room)}`
+        : CUT_MARK.slice(0, Math.max(0, maxChars));
   return redact(log);
 }
 
 // Newest session file across all projects; subfolders hold subagent logs, not her session.
-export function findNewestTranscript(root = path.join(os.homedir(), ".claude", "projects")) {
+export function findNewestTranscript(
+  root = path.join(os.homedir(), ".claude", "projects"),
+) {
   let newest = null;
   for (const project of fs.readdirSync(root, { withFileTypes: true })) {
     if (!project.isDirectory()) continue;
@@ -91,7 +121,8 @@ export function findNewestTranscript(root = path.join(os.homedir(), ".claude", "
       if (!file.endsWith(".jsonl")) continue;
       const full = path.join(root, project.name, file);
       const modified = fs.statSync(full).mtimeMs;
-      if (!newest || modified > newest.modified) newest = { file: full, modified };
+      if (!newest || modified > newest.modified)
+        newest = { file: full, modified };
     }
   }
   return newest?.file ?? null;

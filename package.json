@@ -1,0 +1,14 @@
+{
+  "name": "gq-setup",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "biome check",
+    "format": "biome format --write",
+    "test": "node --test agent/scripts/"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9"
+  },
+  "packageManager": "pnpm@12.16.1"
+}
